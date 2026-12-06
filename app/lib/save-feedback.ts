@@ -17,6 +17,8 @@ function isSaveRequest(input: RequestInfo | URL, init?: RequestInit) {
   if (!["POST", "PUT", "PATCH", "DELETE"].includes(method)) return false;
   const pathname = new URL(url, "http://localhost").pathname;
   if (/\/rest\/v1\/rpc\/([^/]+)$/.test(pathname)) return writeRpcNames.has(pathname.split("/").at(-1) || "");
+  // Automatic background writes (push token, read marks, activity heartbeat) are not user saves.
+  if (/\/rest\/v1\/(device_push_tokens|notifications)(\/|$)/.test(pathname)) return false;
   return /\/rest\/v1\/[^/]+/.test(pathname) ||
     /\/storage\/v1\/object\/(?!sign\/)/.test(pathname) ||
     pathname.endsWith("/auth/v1/user");

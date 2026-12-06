@@ -343,6 +343,8 @@ export function Community({
         "We couldn’t send your request. Check your connection and try again; your details are still here.",
       );
       if (saved) {
+        void qc.invalidateQueries({ queryKey: ["notifications"] });
+        void qc.invalidateQueries({ queryKey: ["home"] });
         setTitle("");
         setBody("");
         setReport("");
@@ -603,22 +605,13 @@ export function Community({
             </View>
           </View>
           <View style={{ gap: 7, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}><Text style={s.fieldLabel}>Add context (optional)</Text><Text style={s.small}>Link a report to send this request to the barangay responsible for that report.</Text></View>
-          {ownReports.isPending ? <ListSkeleton variant="report" count={1} label="Loading your reports" /> : ownReports.error ? <View style={{ gap: 8 }}><Text style={s.error}>Your reports could not be loaded. You can still request a meeting without a linked report.</Text><Button secondary title="Retry report choices" onPress={() => void ownReports.refetch()} /></View> : <Choices compact title="Choose a related report" items={[{ id: "", name: "No linked report" }, ...(ownReports.data ?? []).map((r) => ({ id: r.id, name: r.title }))]} value={report} onChange={(id) => {
+          {ownReports.isPending ? <ListSkeleton variant="report" count={1} label="Loading your reports" /> : ownReports.error ? <View style={{ gap: 8 }}><Text style={s.error}>Your reports could not be loaded. You can still request a meeting without a linked report.</Text><Button secondary title="Retry report choices" onPress={() => void ownReports.refetch()} /></View> : <Choices compact title="Choose a related report" items={[{ id: "", name: "No linked report" }, ...(ownReports.data ?? []).filter((r) => r.barangay_id === meetingBarangay).map((r) => ({ id: r.id, name: r.title }))]} value={report} onChange={(id) => {
             setReport(id);
             const linked = ownReports.data?.find((item) => item.id === id);
-            setBarangay(linked?.barangay_id ?? defaultBarangay);
+            setBarangay(linked?.barangay_id ?? barangay);
             setCategory(linked?.category_id ?? "");
           }} />}
-          {linkedMeetingReport ? <View style={{ gap: 6 }}>
-            <Text style={s.fieldLabel}>Which barangay should review it? <Text style={{ color: "#b4453e" }}>*</Text></Text>
-            <View accessibilityLabel={`Barangay locked to linked report: ${barangays.find((item) => item.id === meetingBarangay)?.name ?? "report barangay"}`} style={{ minHeight: 58, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderRadius: 15, borderWidth: 1, borderColor: colors.line, backgroundColor: "#f0faf7" }}>
-              <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.brandSoft, alignItems: "center", justifyContent: "center" }}><Ionicons name="location-outline" size={19} color={colors.brand} /></View>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}><Text numberOfLines={1} style={{ color: colors.brandDark, fontSize: 14, fontWeight: "700" }}>{barangays.find((item) => item.id === meetingBarangay)?.name ?? "Report barangay"}</Text><Text style={s.small}>Set by the linked report</Text></View>
-              <Ionicons name="lock-closed-outline" size={17} color={colors.brand} />
-            </View>
-            <Text style={s.small}>Change or remove the linked report to choose a different barangay. The report category is linked automatically.</Text>
-          </View> : <>
-            <View style={{ gap: 6 }}><Text style={s.fieldLabel}>Which barangay should review it? <Text style={{ color: "#b4453e" }}>*</Text></Text><Text style={s.small}>Choose the barangay connected to this meeting.</Text><Choices compact title="Choose a barangay" sheetTitle="Choose a barangay" items={barangays} value={barangay} onChange={setBarangay} leadingIcon="location-outline" myBarangayId={defaultBarangay || undefined} /></View>
+          <View style={{ gap: 6 }}><Text style={s.fieldLabel}>Which barangay should review it? <Text style={{ color: "#b4453e" }}>*</Text></Text><Text style={s.small}>Only reports sent to this barangay can be linked.</Text><Choices compact title="Choose a barangay" sheetTitle="Choose a barangay" items={barangays} value={meetingBarangay} onChange={(id) => { setBarangay(id); if (linkedMeetingReport && linkedMeetingReport.barangay_id !== id) { setReport(""); setCategory(""); } }} leadingIcon="location-outline" myBarangayId={defaultBarangay || undefined} /></View>
           <View style={{ gap: 7 }}>
             <Text style={s.fieldLabel}>Related category (optional)</Text>
             <Pressable ref={categoryPickerAnchorRef} accessibilityRole="button" accessibilityLabel={selectedMeetingCategory ? `Change related category, currently ${categoryDisplayName(selectedMeetingCategory.name)}` : "Choose a related category, optional"} accessibilityState={{ expanded: categoryPickerOpen }} accessibilityHint="Opens the searchable report category selector" onPress={() => setCategoryPickerOpen((open) => !open)} style={({ pressed }) => [{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderRadius: 15, borderWidth: 1, borderColor: categoryPickerOpen ? colors.brand : colors.line, backgroundColor: "white" }, pressed && { opacity: 0.82 }]}>
@@ -644,7 +637,6 @@ export function Community({
               onConfirm={setCategory}
             />
           </View>
-          </>}
           {ownReports.data?.length === 50 && <Text style={s.small}>Showing your 50 most recent reports.</Text>}
           <View style={{ gap: 7, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}><Text style={s.fieldLabel}>Invite offices (optional)</Text><Text style={s.small}>Choose any offices you want to invite. They can accept or decline later.</Text></View>
           {meetingOffices.isPending ? <View style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator size="small" color={colors.brand} /><Text style={s.small}>Loading available offices…</Text></View> : meetingOffices.error ? <View style={{ gap: 7 }}><Text style={s.small}>The office list is unavailable right now. You can still submit; the barangay can invite offices later.</Text><Button secondary title="Retry office list" onPress={() => void meetingOffices.refetch()} /></View> : meetingOffices.data?.length ? <View style={{ gap: 8 }}>

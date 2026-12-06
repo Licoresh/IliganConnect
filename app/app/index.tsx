@@ -23,6 +23,7 @@ import { StatusBar } from "expo-status-bar";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import * as ImagePicker from "expo-image-picker";
+import { launchWithRetry } from "../lib/pick-image";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as Crypto from "expo-crypto";
 import * as Notifications from "expo-notifications";
@@ -1691,15 +1692,15 @@ function ProfileForm({
     setPhotoMenu(false);
     setPhotoBusy(true); setMessage("");
     try {
-      if (Platform.OS !== "web") {
+      if (Platform.OS !== "web" && (source === "camera" || Platform.OS !== "android")) {
         const permission = source === "camera"
           ? await ImagePicker.requestCameraPermissionsAsync()
           : await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) throw new Error(`Allow ${source === "camera" ? "camera" : "photo library"} access to add a profile picture.`);
       }
-      const picked = source === "camera"
-        ? await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.9 })
-        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.9 });
+      const picked = await launchWithRetry(() => source === "camera"
+        ? ImagePicker.launchCameraAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.9 })
+        : ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.9 }));
       if (picked.canceled || !picked.assets[0]) return;
       const optimized = await ImageManipulator.manipulateAsync(picked.assets[0].uri, [{ resize: { width: 900 } }], { compress: 0.82, format: ImageManipulator.SaveFormat.JPEG });
       const bytes = await (await fetch(optimized.uri)).arrayBuffer();

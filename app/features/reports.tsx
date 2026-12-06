@@ -5,6 +5,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
+import { launchWithRetry } from "../lib/pick-image";
 import * as ImageManipulator from "expo-image-manipulator";
 import { randomUUID } from "expo-crypto";
 import { useForm, Controller } from "react-hook-form";
@@ -581,18 +582,21 @@ export function ReportForm({
   }
   async function pick(camera = false) {
     try {
-      const permission = camera
-        ? await ImagePicker.requestCameraPermissionsAsync()
-        : await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted)
-        throw new Error("Permission denied. A photograph is optional.");
-      const picked = camera
-        ? await ImagePicker.launchCameraAsync({ quality: 0.8, exif: false })
-        : await ImagePicker.launchImageLibraryAsync({
+      // Android's system photo picker needs no library permission.
+      if (camera || Platform.OS !== "android") {
+        const permission = camera
+          ? await ImagePicker.requestCameraPermissionsAsync()
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!permission.granted)
+          throw new Error("Permission denied. A photograph is optional.");
+      }
+      const picked = await launchWithRetry(() => camera
+        ? ImagePicker.launchCameraAsync({ quality: 0.8, exif: false })
+        : ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
             quality: 0.8,
             exif: false,
-          });
+          }));
       if (!picked.canceled) setPhoto(picked.assets[0].uri);
     } catch (e) {
       showMessage((e as Error).message, "error");

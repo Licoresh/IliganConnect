@@ -504,7 +504,7 @@ export default function Workspace() {
             </form>
           )}
           {error && (
-            <p role="status" className="notice">
+            <p role="alert" className="notice error">
               {error}
             </p>
           )}

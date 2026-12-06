@@ -7380,3 +7380,7 @@ button, input, select, textarea { font-family: inherit; letter-spacing: inherit;
 .meeting-details-dialog .meeting-field input[type="date"], .meeting-details-dialog .meeting-field input[type="time"] { height: 48px; }
 .meeting-details-dialog .meeting-time-hint { margin-top: 0; }
 @media (max-width: 720px) { .meeting-details-dialog .meeting-form-grid > .meeting-online-note { margin-top: 0; } }
+
+/* Sign-in failures read as errors */
+.notice.error { border: 1px solid #f0b8b4; background: #fff1f0; color: #b73733; }
+.notice.error::before { content: none; }

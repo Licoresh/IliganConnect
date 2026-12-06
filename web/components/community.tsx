@@ -142,6 +142,9 @@ function manilaDateKey(value = new Date()) {
 function formatManilaDate(value: string) {
   return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
 }
+function meetingDateLimit(offsetDays: number) {
+  return manilaDateKey(new Date(Date.now() + offsetDays * 86_400_000));
+}
 type MeetingInputErrorMode = "save" | "calendar";
 function getMeetingInputError(form: HTMLFormElement, mode: MeetingInputErrorMode) {
   const fields = new FormData(form);
@@ -151,6 +154,10 @@ function getMeetingInputError(form: HTMLFormElement, mode: MeetingInputErrorMode
   const meetUrlInput = String(fields.get("meet_url") || "").trim();
   const meetUrl = normalizeGoogleMeetUrl(meetUrlInput);
   if (!startsAt || !endsAt) return "Enter a valid date and start and end times in Philippine time.";
+  const completedMeeting = fields.get("completed") === "on";
+  if (date > meetingDateLimit(366)) return "Choose a date within the next 12 months.";
+  if (date < meetingDateLimit(-366)) return "That date is too far in the past. Choose a realistic meeting date.";
+  if (date < meetingDateLimit(0) && !completedMeeting) return "Choose today or a later date. Past dates are only for meetings already completed.";
   if (endsAt <= startsAt) return "End time must be later than start time on the selected date.";
   if (endsAt.getTime() - startsAt.getTime() > 12 * 60 * 60 * 1000) return "A meeting time window can be up to 12 hours.";
   if (mode === "calendar") return meetUrlInput && !meetUrl ? "Enter a valid Google Meet link, such as https://meet.google.com/abc-defg-hij." : "";
@@ -1780,7 +1787,7 @@ function Meeting({
             {venueType === "venue"
               ? <label className="meeting-field"><span>Meeting venue <b>*</b></span><input maxLength={240} name="venue" required minLength={3} defaultValue={meeting?.venue_type === "online" ? "" : meeting?.venue} placeholder="Building, office, or complete address" disabled={isMeetingCompleted} /></label>
               : <div className="meeting-online-note"><MapPin size={16} aria-hidden="true" /><span>Online through Google Meet. A valid join link is required before this meeting can be saved.</span></div>}
-            <label className="meeting-field meeting-date-field"><span>Meeting date <b>*</b></span><input name="date" type="date" required defaultValue={meeting ? meetingDateInput(meeting.starts_at) : ""} disabled={isMeetingCompleted} /></label>
+            <label className="meeting-field meeting-date-field"><span>Meeting date <b>*</b></span><input name="date" type="date" required min={meetingDateLimit(meeting && meetingDateInput(meeting.starts_at) < meetingDateLimit(0) ? -366 : 0)} max={meetingDateLimit(366)} defaultValue={meeting ? meetingDateInput(meeting.starts_at) : ""} disabled={isMeetingCompleted} /></label>
           </div>
           <div className="meeting-time-range">
             <label className="meeting-field"><span>Starts at <b>*</b></span><input name="starts_at" type="time" required defaultValue={meeting ? meetingTimeInput(meeting.starts_at) : ""} disabled={isMeetingCompleted} /></label>

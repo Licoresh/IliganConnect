@@ -7367,3 +7367,16 @@ button, input, select, textarea { font-family: inherit; letter-spacing: inherit;
   .shell[data-role] main#main .meeting-rail > .meeting-rail-panel { flex-wrap: wrap; }
   .shell[data-role] main#main .meeting-rail > .meeting-rail-panel > .meeting-upcoming { flex: 1 1 100%; }
 }
+
+/* Meeting dialog: balanced overview and stable schedule fields */
+.meeting-details-dialog .meeting-summary { align-items: stretch; }
+.meeting-details-dialog .meeting-request-quote { align-content: start; min-height: 100%; }
+.meeting-details-dialog .meeting-overview-support:not(.has-report) { grid-template-columns: minmax(0, 1fr); }
+.meeting-details-dialog .meeting-overview-participants .meeting-empty { display: grid; min-height: 84px; place-items: center; text-align: center; }
+.meeting-details-dialog .meeting-form-grid { align-items: start; }
+.meeting-details-dialog .meeting-form-grid > .meeting-online-note { min-height: 48px; align-items: center; margin-top: 28px; }
+.meeting-details-dialog .meeting-time-range { align-items: start; }
+.meeting-details-dialog .meeting-time-separator { align-self: start; margin-top: 28px; padding: 0; line-height: 48px; }
+.meeting-details-dialog .meeting-field input[type="date"], .meeting-details-dialog .meeting-field input[type="time"] { height: 48px; }
+.meeting-details-dialog .meeting-time-hint { margin-top: 0; }
+@media (max-width: 720px) { .meeting-details-dialog .meeting-form-grid > .meeting-online-note { margin-top: 0; } }

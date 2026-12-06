@@ -34,7 +34,9 @@
     "android": {
       "package": "org.iligan.community",
       "versionCode": 24,
-      "permissions": ["REQUEST_INSTALL_PACKAGES"],
+      "permissions": [
+        "REQUEST_INSTALL_PACKAGES"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/iligan-connect-adaptive-foreground.png",
         "backgroundColor": "#057D80"
@@ -44,6 +46,13 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/iligan-connect-badge.png"
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c3b2db0e-3c88-4594-acb9-52466b49313c"
+      }
+    },
+    "owner": "flyingoysters-team"
   }
 }

@@ -977,8 +977,8 @@ function Overview({
           <div className="panel-heading overview-panel-heading"><div className="overview-panel-title"><span className="overview-section-icon blue"><Users size={17} /></span><div><h2>Assigned work</h2><p className="overview-panel-subtitle">Oldest reports needing follow-through</p></div></div><button className="text-button" onClick={() => onNavigate("Issue reports", "", "active")}>View all ({data.taskCount}) <ArrowUpRight size={15} /></button></div>
           {data.tasks.length ? <div className="overview-assigned-list" aria-label={`Oldest ${data.tasks.length} of ${data.taskCount} assigned, scheduled, and in-progress reports`}>{data.tasks.map((report) => {
             const barangay = refs.barangays.find((item) => item.id === report.barangay_id)?.name || "Iligan City";
-            const organization = refs.organizations.find((org) => org.id === report.organization_id)?.name || "Assigned office";
-            const assignedDate = data.assignedAt[report.id] ? formatDate(data.assignedAt[report.id]) : "Assignment date not recorded";
+            const organization = refs.organizations.find((org) => org.id === report.organization_id)?.name || (report.organization_id ? "Assigned office" : "Barangay team");
+            const assignedDate = data.assignedAt[report.id] ? formatDate(data.assignedAt[report.id]) : report.organization_id ? "Assignment date not recorded" : report.scheduled_at ? `Scheduled ${formatDate(report.scheduled_at)}` : formatDate(report.created_at);
             return <button key={report.id} className="overview-assigned-item" onClick={() => onNavigate("Issue reports", report.id)} aria-label={`Open ${report.title}, assigned to ${organization}. ${label(report.status)}.`}>
               <ReportThumb className="overview-report-thumb" url={overviewPhotos.data?.urls.get(report.id)} categoryName={refs.categories.find((item) => item.id === report.category_id)?.name || "Other"} />
               <span className="overview-assigned-copy"><strong title={report.title}>{report.title}</strong><small>{barangay} · {organization} · {assignedDate}</small></span>
